@@ -48,7 +48,7 @@ jobs:
           export PATH="$HOME/vega/bin:/root/vega/bin:$PATH"
           vega project generate \
             --template helloWorld \
-            --name santi-juega-y-aprende \
+            --name santijuegayaprende \
             --packageId com.santijuegayaprende.app \
             --outputDir build-project
           test -f build-project/package.json
