@@ -1,0 +1,78 @@
+name: Build Vega OS package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "vega/**"
+      - ".github/workflows/build-vega.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-armv7:
+    # Amazon currently limits CI access to selected partners.
+    # The SDK installer must be authorized for this runner.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      NONINTERACTIVE: "true"
+      VEGA_SDK_VERSION: "2.0.10945"
+      SKIP_VVD_INSTALL: "true"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install Vega SDK
+        shell: bash
+        run: |
+          curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh | bash
+          echo "$HOME/vega/bin" >> "$GITHUB_PATH"
+          echo "/root/vega/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/vega/bin:/root/vega/bin:$PATH"
+          vega --version
+
+      - name: Generate official Vega React Native project
+        shell: bash
+        run: |
+          export PATH="$HOME/vega/bin:/root/vega/bin:$PATH"
+          vega project generate \
+            --template helloWorld \
+            --name santi-juega-y-aprende \
+            --packageId com.santijuegayaprende.app \
+            --outputDir build-project
+          test -f build-project/package.json
+
+      - name: Integrate app source
+        shell: bash
+        run: |
+          cp vega/App.tsx build-project/App.tsx
+          cd build-project
+          vega project install --fix
+          npm install
+          vega project doctor
+
+      - name: Build Fire TV ARMv7 VPKG
+        working-directory: build-project
+        run: npx react-native build-vega
+
+      - name: Verify VPKG output
+        shell: bash
+        run: |
+          find build-project/build/armv7-release -maxdepth 1 -type f -name '*.vpkg' -print -quit | grep -q .
+
+      - name: Upload installable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: santi-juega-y-aprende-vega-armv7
+          path: build-project/build/armv7-release/*.vpkg
+          if-no-files-found: error
+          retention-days: 30
