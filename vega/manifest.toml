@@ -1,0 +1,15 @@
+schema-version = 1
+
+[package]
+id = "com.santijuegayaprende.app"
+title = "Santi Juega y Aprende"
+
+[os.version]
+target = "2.0"
+min = "2.0"
+
+[components]
+[[components.interactive]]
+id = "com.santijuegayaprende.app.main"
+categories = ["com.amazon.category.main"]
+launch-type = "singleton"
