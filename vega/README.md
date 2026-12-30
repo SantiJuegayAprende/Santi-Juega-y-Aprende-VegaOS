@@ -1,27 +1,38 @@
-# Santi Juega y Aprende — Vega OS
+# Proyecto Vega OS — Santi Juega y Aprende
 
-Aplicación para Amazon Vega OS / Fire TV con dos apartados independientes:
+Este directorio contiene la interfaz React Native orientada a TV y el manifiesto inicial de Vega OS.
 
-- **Vídeos recientes:** publicaciones de la pestaña Videos del canal.
-- **YouTube Shorts recientes:** publicaciones de la pestaña Shorts del canal.
+## Identidad de la app
 
-La app consulta automáticamente este feed público:
+- Nombre: Santi Juega y Aprende
+- ID: `com.santijuegayaprende.app`
+- Componente de inicio: `com.santijuegayaprende.app.main`
+- Plataforma: Amazon Vega OS (no Android / no APK)
+- Dispositivo objetivo: Fire TV Stick 4K Select
 
-`https://santijuegayaprende.github.io/videos.json`
+## Estado real
 
-No muestra un campo de API, menú de configuración ni solicita una clave al usuario. El feed se genera en el repositorio GitHub Pages mediante GitHub Actions, que consulta por separado las pestañas `/videos` y `/shorts` del canal con yt-dlp. El workflow está programado cada seis horas y también permite ejecución manual desde GitHub Actions.
+El manifiesto de Vega y el código de interfaz están versionados. **Todavía no hay un paquete .vpkg generado ni probado.** Para producirlo se necesita instalar el Vega SDK oficial en macOS o Linux y generar/validar el proyecto con la versión del SDK disponible. La app necesita además sus recursos de marca empaquetados (icono incluido); el icono enviado por el propietario aún no está incorporado como recurso binario en este repositorio.
 
-Canal: https://youtube.com/@santijuegayaprendeoficialyt
+## Completar el proyecto con el SDK oficial
 
-## Archivos
+1. Instala Vega Developer Tools siguiendo la documentación oficial: https://developer.amazon.com/docs/vega/latest/build-an-app
+2. Desde este directorio, valida el manifiesto con `vega project doctor` y `vega exec vpt validate manifest.toml`.
+3. Genera la estructura de proyecto con la plantilla oficial compatible con la versión del SDK (`vega project generate --template helloWorld --name santi-juega-y-aprende --packageId com.santijuegayaprende.app`) y conserva los archivos de configuración que produce el SDK.
+4. Integra este `App.tsx` como entrada de la plantilla, instala dependencias y ejecuta `npm install && npm run build:app`.
+5. Para Fire TV Stick usa el paquete `armv7` generado en `build/armv7-release/` y pruébalo en el dispositivo.
 
-- `vega/App.tsx`: interfaz Vega OS, controles navegables con mando y refresco automático del feed.
-- `vega/README.md`: estas instrucciones.
+La documentación de Amazon indica que el paquete instalable para Vega es `.vpkg`; para Fire TV se usa la arquitectura `armv7`. No renombres un APK a VPKG: no son formatos equivalentes.
 
-## Compilación
+## Funciones actuales de la interfaz
 
-Este repositorio contiene código fuente; no contiene todavía un paquete Vega instalable. Debe integrarse y compilarse con el SDK y las herramientas oficiales compatibles de Amazon Vega. No es un APK Android y no se ha probado aún en el Fire TV Stick.
+- Secciones separadas de vídeos normales y YouTube Shorts.
+- Feed público: https://santijuegayaprende.github.io/videos.json
+- Actualización al abrir y cada cinco minutos.
+- Controles seleccionables con el mando mediante componentes React Native.
 
-## Actualización de contenido
+## Recursos pendientes
 
-La app consulta el feed al abrirse y vuelve a consultarlo cada cinco minutos. El workflow de GitHub Pages renueva el JSON aproximadamente cada seis horas. Por tanto, los contenidos recientes aparecen después de la siguiente ejecución correcta del workflow.
+- Añadir el icono original como recurso de paquete y declararlo en `[package].icon` cuando se integre la plantilla del SDK.
+- Confirmar la versión mínima de Vega OS admitida por el dispositivo y ajustar `[os.version]` con la versión objetivo validada por el SDK.
+- Compilar y probar en un Fire TV Stick 4K Select real.
